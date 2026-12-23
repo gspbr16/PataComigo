@@ -147,3 +147,5 @@ create policy "coletas: leitura" on public.coletas for select using (coletor_id 
 create policy "avisos: qualquer um se inscreve" on public.inscricoes_aviso for insert with check (true);
 create policy "avisos: ong le" on public.inscricoes_aviso for select using (public.papel() = 'ong');
 create policy "avisos: ong remove" on public.inscricoes_aviso for delete using (public.papel() = 'ong');
+
+alter table public.pets add column aceita_criancas boolean not null default true;
