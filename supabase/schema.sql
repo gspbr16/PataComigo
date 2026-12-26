@@ -149,3 +149,22 @@ create policy "avisos: ong le" on public.inscricoes_aviso for select using (publ
 create policy "avisos: ong remove" on public.inscricoes_aviso for delete using (public.papel() = 'ong');
 
 alter table public.pets add column aceita_criancas boolean not null default true;
+
+]create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, nome)
+  values (new.id, coalesce(new.raw_user_meta_data->>'nome', split_part(new.email, '@', 1)));
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+revoke update on public.profiles from anon, authenticated;
+grant update (nome) on public.profiles to authenticated;
